@@ -69,17 +69,26 @@ function toggle(id){if(busy)return;selected.has(id)?selected.delete(id):selected
 async function openPreview(p,index){if(busy)return;const token=++previewToken;$('previewTitle').textContent='ページ '+(index+1);const host=create('div');host.append(create('span','fallback','読込中…'));$('previewBody').replaceChildren(host);$('preview').showModal();await draw(p,host,true);if(token!==previewToken)host.remove()}
 $('closePreview').onclick=()=>{$('preview').close();previewToken++};
 $('preview').onclick=e=>{if(e.target===$('preview'))$('preview').close()};
+const MiB=1024*1024;
+const limits={single:25*MiB,total:50*MiB,pages:300,batch:30};
 async function importFiles(files){
  if(busy||!files.length)return;
+ if(files.length>limits.batch){status('一度に追加できるのは30ファイルまでです。',true);return}
+ let bytesUsed=0, pagesUsed=0;
+ for(const doc of docs.values()){bytesUsed+=doc.size;pagesUsed+=doc.count}
  setBusy(true);status('PDFを読み込んでいます…');let added=0;const errors=[];let saved=false;
  for(const file of files){
   try{
    if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')throw Error('PDF形式ではありません');
+   if(file.size>limits.single){errors.push(file.name+'：25 MiBを超えています');continue}
+   if(bytesUsed+file.size>limits.total){errors.push(file.name+'：履歴を含めて合計50 MiBまでです');continue}
+   if(pagesUsed>=limits.pages){errors.push(file.name+'：履歴を含めて300ページまでです');continue}
    const data=new Uint8Array(await file.arrayBuffer());const edit=await PDFDocument.load(data);
    const count=edit.getPageCount();if(!count)throw Error('ページがありません');
+   if(!Number.isSafeInteger(count)||count<1||pagesUsed+count>limits.pages){errors.push(file.name+'：履歴を含めて300ページまでです');continue}
    const id=nextId++;
    const view=pdfjs.getDocument(pdfOptions(data)).promise;view.catch(()=>{});
-   docs.set(id,{name:file.name,edit,view});
+   docs.set(id,{name:file.name,edit,view,count,size:file.size});bytesUsed+=file.size;pagesUsed+=count;
    if(!saved){snapshot();saved=true}
    for(let i=0;i<count;i++)pages.push({id:nextId++,source:id,index:i,turn:0});
    added+=count;
