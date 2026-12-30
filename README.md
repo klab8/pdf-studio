@@ -34,5 +34,5 @@ PDF圧縮、暗号化・パスワード保護されたPDF、画像/PDF変換に�
 ## 使用ライブラリ
 
 - pdf-lib 1.17.1 (MIT): vendor/pdf-lib/LICENSE.md
-- PDF.js 5.6.205 (Apache-2.0): vendor/pdfjs/LICENSE
+- PDF.js 6.5.438 (Apache-2.0): vendor/pdfjs/LICENSE
 - PDF.jsに含まれる各追加資産のライセンスはvendor/pdfjs/配下を参照してください。
