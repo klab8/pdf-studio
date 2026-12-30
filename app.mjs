@@ -141,35 +141,3 @@ $('demo').onclick=async()=>{
 };
 $('save').onclick=()=>save(false);$('extract').onclick=()=>save(true);
 render();
-
-// KLAB8 public links. No input or result is included in a share URL.
-;(()=>{
- const host=document.querySelector('#empty');
- if(!host)return;
- const url='https://klab8.github.io/pdf-studio/';
- const name=document.title.split(/[｜|]/)[0].trim();
- const make=(tag,label,parent)=>{
-  const el=document.createElement(tag);
-  el.textContent=label;
-  if(tag==='button')el.type='button';
-  parent.append(el);return el
- };
- const open=make('button','URLを共有',host);
- open.className='kl-share';open.setAttribute('aria-haspopup','dialog');
- const box=make('dialog','',document.body);
- box.id='kl-links';box.setAttribute('aria-labelledby','kl-title');
- const close=make('button','閉じる',box);close.onclick=()=>box.close();
- make('h2','公開URLを共有',box).id='kl-title';
- make('p','入力内容や結果は共有されません。',box);
- const field=make('input','',box);field.readOnly=true;field.value=url;field.setAttribute('aria-label','公開URL');
- const row=make('div','',box);
- const copy=make('button','コピー',row);
- for(const [label,prefix] of [['X','https://twitter.com/intent/tweet?url='],['LINE','https://social-plugins.line.me/lineit/share?url=']]){
-  const a=make('a',label,row);a.href=prefix+encodeURIComponent(url);a.target='_blank';a.rel='noopener noreferrer'
- }
- const status=make('p','',box);status.setAttribute('role','status');
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);status.textContent='コピーしました。'}catch{field.select();status.textContent='選択したURLをコピーしてください。'}};
- const show=()=>{status.textContent='';box.showModal()};
- open.onclick=show;
-
-})();
